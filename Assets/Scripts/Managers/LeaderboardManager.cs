@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using DG.Tweening;
 using Random = UnityEngine.Random;
@@ -37,11 +36,6 @@ public class LeaderboardManager : MonoBehaviour
         //Application.targetFrameRate = 60;
         _currentPlayerId = Constants.CurrentPlayerID;
         _allPlayers = LeaderboardDataParser.ParseLeaderboardData(jsonFile.text);
-        _allPlayers = _allPlayers.OrderByDescending(p => p.score).ToList();
-        for (int i = 0; i < _allPlayers.Count; i++)
-        {
-            _allPlayers[i].rank = i + 1;
-        }
         pooler.Initialize(_allPlayers);
 
         PlayerData currentPlayerData = _allPlayers.Find(p => p.id == _currentPlayerId);
@@ -81,13 +75,7 @@ public class LeaderboardManager : MonoBehaviour
 
         _tempSorted.Clear();
         _tempSorted.AddRange(_allPlayers);
-        _tempSorted.Sort((a, b) =>
-        {
-            int scoreCompare = b.score.CompareTo(a.score);
-            if (scoreCompare != 0)
-                return scoreCompare;
-            return string.CompareOrdinal(a.id, b.id);
-        });
+        _tempSorted.Sort(PlayerDataComparer.Compare);
 
         for (int i = 0; i < _tempSorted.Count; i++)
         {
@@ -112,32 +100,6 @@ public class LeaderboardManager : MonoBehaviour
 
         StartAnimationSequence();
     }
-
-    // todo: stabilize List.Sort and get rid of Linq
-    // private void OnUpdateClick()
-    // {
-    //     if (_isAnimating) return;
-    //
-    //     PlayerData meData = _allPlayers.Find(p => p.id == Constants.CurrentPlayerID);
-    //     _startIndex = _allPlayers.IndexOf(meData);
-    //     _startScore = meData.score;
-    //     _startRank = meData.rank;
-    //
-    //     IncreaseScoresRandomly();
-    //
-    //     _othersSorted = _allPlayers.Where(p => p.id != Constants.CurrentPlayerID)
-    //         .OrderByDescending(p => p.score).ToList();
-    //     
-    //     List<PlayerData> fullSortedCheck = _allPlayers.OrderByDescending(p => p.score).ToList();
-    //     _endIndex = fullSortedCheck.IndexOf(fullSortedCheck.Find(p => p.id == Constants.CurrentPlayerID));
-    //     _endScore = fullSortedCheck[_endIndex].score;
-    //     _endRank = _endIndex + 1;
-    //
-    //     _othersSorted.Insert(_startIndex, meData); 
-    //     pooler.UpdateLeaderboardData(_othersSorted);
-    //
-    //     StartAnimationSequence();
-    // }
     
     private void IncreaseScoresRandomly()
     {
@@ -205,15 +167,8 @@ public class LeaderboardManager : MonoBehaviour
     {
         _isAnimating = false;
         updateButton.ToggleButtonActivity(true);
-            
-        // _allPlayers = _allPlayers.OrderByDescending(p => p.score).ToList();
-        _allPlayers.Sort((a, b) =>
-        {
-            int scoreCompare = b.score.CompareTo(a.score);
-            if (scoreCompare != 0)
-                return scoreCompare;
-            return string.CompareOrdinal(a.id, b.id);
-        });
+        
+        _allPlayers.Sort(PlayerDataComparer.Compare);
         for (int i = 0; i < _allPlayers.Count; i++)
             _allPlayers[i].rank = i + 1;
 

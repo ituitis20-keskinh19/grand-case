@@ -1,11 +1,11 @@
 using UnityEngine;
-using TMPro;
 using DG.Tweening;
 using System;
 
 public class UpdateButton : MonoBehaviour
 {
     [SerializeField] private SpriteRenderer background;
+    
     private readonly Color _hoverColor = Color.gray;
     private readonly Color _originalColor = Color.white;
     private bool _isActive;

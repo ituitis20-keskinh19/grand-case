@@ -1,6 +1,5 @@
 using UnityEngine;
 using System.Collections.Generic;
-using System.Linq;
 
 public static class LeaderboardDataParser
 {
@@ -18,7 +17,8 @@ public static class LeaderboardDataParser
 
             if (leaderboardData != null && leaderboardData.players != null)
             {
-                var sortedList = leaderboardData.players.OrderByDescending(p => p.score).ToList();
+                List<PlayerData> sortedList = leaderboardData.players;
+                sortedList.Sort(PlayerDataComparer.Compare);
 
                 for (int i = 0; i < sortedList.Count; i++)
                 {

@@ -25,15 +25,6 @@ public class LeaderboardEntry : MonoBehaviour
         scoreText.text = data.score.ToString("N0");
         SetMedalSprite();
     }
-
-    // public void Setup(PlayerData data)
-    // {
-    //     _rank = data.rank;
-    //     rankText.text = data.rank.ToString();
-    //     nicknameText.text = data.nickname;
-    //     scoreText.text = data.score.ToString("N0");
-    //     SetMedalSprite();
-    // }
     
     public void UpdateDisplay(int rank, int score)
     {
